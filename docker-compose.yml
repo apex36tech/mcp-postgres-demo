@@ -1,0 +1,20 @@
+# Local and CI database: Postgres 18 with pgvector, the same roles and schemas as Neon.
+# Pagila is loaded afterwards by db/seed/load-pagila.sh, as labs_migrator (see README).
+services:
+  db:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: local-owner
+      POSTGRES_DB: neondb
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./db/docker/00-neon-compat.sql:/docker-entrypoint-initdb.d/00-neon-compat.sql:ro
+      - ./db/docker/01-setup.sh:/docker-entrypoint-initdb.d/01-setup.sh:ro
+      - ./db/apex36-labs-setup.sql:/setup/apex36-labs-setup.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d neondb"]
+      interval: 2s
+      timeout: 3s
+      retries: 30

@@ -1,0 +1,26 @@
+/** One-line descriptions of the Pagila tables and views, shown by list_tables and schema://overview. */
+export const TABLE_NOTES: Record<string, string> = {
+  "actor": "Actors who appear in films.",
+  "address": "Street addresses for customers, staff and stores.",
+  "category": "Film genres such as Action or Comedy.",
+  "city": "Cities, each linked to a country.",
+  "country": "Countries.",
+  "customer": "Customers of the rental shop (sample names and emails).",
+  "film": "The film catalogue: title, length, rating, rental rate and more.",
+  "film_actor": "Which actors appear in which films.",
+  "film_category": "Which category each film belongs to.",
+  "inventory": "Physical copies of films held at each store.",
+  "language": "Film languages.",
+  "payment": "Payments for rentals, split into monthly partitions (Jan 2022 to Jul 2026).",
+  "rental": "Each time a copy was rented, with rental and return dates (Feb 2022 to Jul 2026).",
+  "staff": "Shop staff (sample data, including sample password hashes).",
+  "store": "The shop's stores.",
+  "actor_info": "View: each actor with the films they appear in, by category.",
+  "customer_list": "View: customers with their address details.",
+  "film_list": "View: films with category and actors.",
+  "nicer_but_slower_film_list": "View: like film_list, with nicer formatting.",
+  "sales_by_film_category": "View: total sales per film category.",
+  "sales_by_store": "View: total sales per store, with manager.",
+  "staff_list": "View: staff with their address details.",
+  "rental_by_category": "Materialized view: total rental revenue per category."
+};
