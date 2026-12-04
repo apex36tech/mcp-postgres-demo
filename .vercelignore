@@ -1,0 +1,4 @@
+db/seed/.cache
+.env
+*.log
+.env.local

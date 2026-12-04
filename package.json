@@ -1,0 +1,41 @@
+{
+  "name": "mcp-postgres-demo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Demo on sample data: an open-source MCP server that lets AI assistants query PostgreSQL read only.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13 <23"
+  },
+  "packageManager": "pnpm@10.12.4",
+  "bin": {
+    "mcp-postgres-demo": "dist/stdio.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && cp node_modules/libpg-query/wasm/libpg-query.wasm dist/",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "stdio": "node dist/transports/stdio.js",
+    "http": "node dist/transports/http.js",
+    "dev:http": "tsx src/transports/http.ts",
+    "test": "vitest run",
+    "test:unit": "vitest run test/sql-guard.test.ts test/ratelimit.test.ts",
+    "db:up": "docker compose up -d --wait",
+    "db:seed": "MIGRATOR_DATABASE_URL=postgresql://labs_migrator:local-migrator@host.docker.internal:5433/neondb db/seed/load-pagila.sh"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@pgsql/types": "18.0.0",
+    "libpg-query": "18.3.0",
+    "pg": "8.23.1",
+    "pgsql-deparser": "18.5.9",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "@types/pg": "8.23.1",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}
