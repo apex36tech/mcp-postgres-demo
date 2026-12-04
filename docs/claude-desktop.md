@@ -2,7 +2,7 @@
 
 Demo on sample data. These steps connect Claude Desktop, Claude Code or Cursor to Pagila, read only.
 
-> Status (4 Dec 2026): the stdio server was checked on a Mac with the MCP SDK client against the local Docker database. The Claude Code, Claude Desktop and Cursor steps, and the hosted URL, are **not verified yet**. Check each against the client's current docs on the build day and follow them exactly in a clean environment before ticking acceptance.
+> Status (4 Dec 2026): **Claude Code is verified** against the hosted URL `https://mcp-postgres-demo.vercel.app/mcp` (it read the overview, listed tables, ran its own queries, and the server refused a DELETE). The stdio server was checked with the MCP SDK client against the local Docker database. Claude Desktop and Cursor are **not verified yet**: check each against the client's current docs and follow them exactly in a clean environment before listing them as tested.
 
 ## 1. Start the sample database
 
