@@ -26,12 +26,12 @@ Then connect your assistant: [docs/claude-desktop.md](docs/claude-desktop.md) ha
 
 ## How it keeps your database safe
 
-1. **The database login can only read.** The server connects as a role that can read the sample tables and nothing else. Its transactions are read only by default, it has a 5 second time limit, and it cannot see any other schema. Even if every check in the code were skipped, this login could not change data.
-2. **Every query is read by Postgres's own parser first.** The server uses the real Postgres parser (`libpg-query`) to turn the SQL into a tree and walks all of it. It refuses anything other than one plain SELECT: writes hidden in a `WITH`, a second statement after a semicolon or a comment, `SELECT INTO`, row locks, system tables, other schemas, and functions that can sleep, read files or change settings. The checked tree is turned back into SQL, so what runs is exactly what was checked.
-3. **Limits on every run.** Each query runs in a read-only transaction with a 5 second timeout and returns at most 200 rows (it says when a result was cut). Responses are capped at 1 MB, and very long cells are shortened.
+1. **Every query is read by Postgres's own parser first.** The server uses the real Postgres parser (`libpg-query`) to turn the SQL into a tree and walks all of it. It refuses anything other than one plain SELECT: writes hidden in a `WITH`, a second statement after a semicolon or a comment, `SELECT INTO`, row locks, system tables, other schemas, and functions that can sleep, read files or change settings. The checked tree is turned back into SQL, so what runs is exactly what was checked.
+2. **Limits on every run.** Each query runs in a read-only transaction with a 5 second timeout and returns at most 200 rows (it says when a result was cut). Responses are capped at 1 MB, and very long cells are shortened.
+3. **The database login can only read.** The server connects as a role that can read the sample tables and nothing else. Its transactions are read only by default, it has a 5 second time limit, and it cannot see any other schema. Even if every check in the code were skipped, this login could not change data.
 4. **An audit line for every query.** One JSON line per query records the time, the tool, a fingerprint (sha256) of the SQL, the row count, the duration and the outcome. It never records the results or the visitor's IP address.
 
-`test/db-role.test.ts` checks layer 1 on its own: each write the parser refuses also fails when sent straight to the database as the read-only role. One exception: `COPY film TO STDOUT` is a read that Postgres allows for any role that can SELECT the table, so only layer 2 refuses it. It returns nothing a SELECT would not.
+`test/db-role.test.ts` checks layer 3 on its own: each write the parser refuses also fails when sent straight to the database as the read-only role. One exception: `COPY film TO STDOUT` is a read that Postgres allows for any role that can SELECT the table, so only layer 1 refuses it. It returns nothing a SELECT would not.
 
 ## Tools
 

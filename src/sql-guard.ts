@@ -1,12 +1,12 @@
 /**
- * Layer 2 of 4: a parser-based check that only lets one plain SELECT through.
+ * Layer 1 of 4: a parser-based check that only lets one plain SELECT through.
  *
  * Postgres's own parser (libpg-query, compiled to WebAssembly) builds the tree.
  * We walk every node of it, reject anything that could write, lock, sleep, read
  * files or reach outside the allowed schema, then deparse the checked tree back
  * to SQL. What runs is exactly what was checked. No regex is the main check.
  *
- * The database role (layer 1) refuses the same things on its own, so a bug here
+ * The database role (layer 3) refuses the same things on its own, so a bug here
  * still cannot change data. See test/db-role.test.ts.
  */
 import { parse } from "libpg-query";
