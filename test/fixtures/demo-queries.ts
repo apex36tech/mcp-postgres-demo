@@ -2,7 +2,7 @@
 // expected first row, taken from direct SQL as demo_readonly on 4 Dec 2026.
 export const DEMO_QUERIES = [
   {
-    question: "Which 5 film categories earned the most rental revenue in the first quarter of 2026?",
+    question: "Which 5 film categories' films brought in the most rental payments in the first quarter of 2026?",
     sql: `select c.name as category, sum(p.amount) as revenue
 from payment p join rental r on r.rental_id = p.rental_id
 join inventory i on i.inventory_id = r.inventory_id

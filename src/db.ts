@@ -1,5 +1,5 @@
 /**
- * Layer 3 of 4: limits. Every query runs inside a read-only transaction with a
+ * Layer 2 of 4: limits. Every query runs inside a read-only transaction with a
  * statement timeout, wrapped so at most MAX_ROWS + 1 rows come back, and the
  * transaction is always rolled back.
  */

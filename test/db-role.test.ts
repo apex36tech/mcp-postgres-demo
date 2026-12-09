@@ -1,5 +1,5 @@
 /**
- * Layer 1 on its own: every statement the guard refuses must also fail at the
+ * Layer 3 on its own: every statement the guard refuses must also fail at the
  * database role, run directly as demo_readonly with the guard bypassed.
  * Needs the Docker database (pnpm db:up && pnpm db:seed).
  */

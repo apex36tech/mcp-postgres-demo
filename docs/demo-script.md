@@ -4,7 +4,9 @@ Demo on sample data (Pagila). Rental dates run from 2022-02-14 to 2026-07-28, so
 
 The expected results below come from direct SQL, run as `demo_readonly` on 4 Dec 2026, before any server code was written. The same SQL and first rows are checked by `test/integration.test.ts` (`test/fixtures/demo-queries.ts`).
 
-## 1. Which 5 film categories earned the most rental revenue in the first quarter of 2026?
+## 1. Which 5 film categories' films brought in the most rental payments in the first quarter of 2026?
+
+In this copy of Pagila a film can be in up to 3 categories, so one payment counts toward each of its film's categories and the totals overlap. Say so on screen: they compare categories, they are not the shop's real revenue split. (Claude pointed this out on its own in the first live test, 4 Dec 2026, which is worth showing.)
 
 | category | revenue |
 |---|---|
