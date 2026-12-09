@@ -24,6 +24,7 @@
     "db:seed": "MIGRATOR_DATABASE_URL=postgresql://labs_migrator:local-migrator@host.docker.internal:5433/neondb db/seed/load-pagila.sh"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.17.0",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@pgsql/types": "18.0.0",
     "libpg-query": "18.3.0",
