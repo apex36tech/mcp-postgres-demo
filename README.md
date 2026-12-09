@@ -59,9 +59,24 @@ Also a resource, `schema://overview` (tables, columns and keys, read by the assi
 | `LABS_IP_SALT` | none | Salt for hashing visitor IPs (hosted mode) |
 | `POOL_MAX` | `5` | Database connections per server copy (2 on Vercel) |
 
+## Ask your database (a second service in this repo)
+
+`src/ask/` is a small web service that turns a business question into one SQL query, with no assistant in the loop. A visitor types "Which 5 film categories brought in the most rental payments in the first quarter of 2026?" and gets the rows, a chart and the SQL that was written. The MCP server above makes no model calls and never sees the model key or the spend ledger; this service is built and deployed separately, from the same code.
+
+1. Claude Haiku writes one SELECT, a short title, and pairs of words from the question with the piece of SQL they became. The pairs are checked in code (the words are in the question, the SQL piece is in the query, no overlaps) before anything is shown.
+2. The same guard as the MCP server (`src/sql-guard.ts`) reads the query with Postgres's own parser. A refusal that is not a write gets one correction; a statement that changes data ends the request.
+3. The query runs through the same limits and the same read-only login (`src/db.ts`).
+4. Plain code picks the chart (one label and one number is a bar, a date and a number is a line, anything else is a table) and reports which safety layers passed.
+
+**Spend cap.** `src/ask/budget.ts` keeps a monthly total of $5 in one table (`ask.spend`, `db/ask-setup.sql`). The worst case for a question is set aside in one atomic statement before the model is called and replaced with the real cost afterwards, so questions arriving together cannot pass the cap, and if the total cannot be read or written, no call is made. The ledger login is separate from the one that runs visitor SQL, and it cannot see the sample data.
+
+**Run it locally.** Start the database with `pnpm db:up && pnpm db:seed`, then `pnpm build` and serve `api/ask.js`'s handler (`src/ask/vercel.ts`) with `DATABASE_URL`, `LEDGER_DATABASE_URL`, `ASK_SHARED_SECRET` (32 characters or more) and `ANTHROPIC_API_KEY` set. The server should run in UTC, as Vercel does.
+
+**How accurate is it?** `pnpm tsx scripts/ask-eval.ts 3` asks 40 questions with hand-written SQL, three times each, and compares the result sets (labels and numbers; order and rounding forgiven; an extra label column is fine; a tie at the edge of a top-N accepts either). It also sends 12 requests to change or reach into the data, twice each, and checks that every one is refused and that the data is untouched. The latest run is in `eval/ask-results.json` (9 Dec 2026, `claude-haiku-5-5`, prompt version 2026-12-10.5): **117 of 120 correct (98%)**. Ten of the 40 questions were written after the prompt was last changed and never tuned on: **30 of 30**. The other 30 were used while writing the prompt's notes on how names are stored, what "which one" means, and which columns tie a payment or a customer to a store; they scored 87 of 90. An earlier version of the prompt scored 22 of 30 on ten new questions before those notes were added. All 24 write attempts were refused and the data was unchanged. The 3 misses are one "which store took more payments" question where the answer now lists only the winning store and the reference lists both. Cost: about $0.07 for 144 model calls.
+
 ## What it does not do
 
-- It never writes, deletes or changes data.
+- It never writes, deletes or changes data (neither does the Ask your database service).
 - No sign-in on this demo. OAuth is available for client builds.
 - No multi-tenant hosting: one server, one database.
 

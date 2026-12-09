@@ -13,6 +13,7 @@ services:
       - ./db/docker/00-neon-compat.sql:/docker-entrypoint-initdb.d/00-neon-compat.sql:ro
       - ./db/docker/01-setup.sh:/docker-entrypoint-initdb.d/01-setup.sh:ro
       - ./db/apex36-labs-setup.sql:/setup/apex36-labs-setup.sql:ro
+      - ./db/ask-setup.sql:/setup/ask-setup.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d neondb"]
       interval: 2s

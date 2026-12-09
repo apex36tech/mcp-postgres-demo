@@ -1,0 +1,205 @@
+[
+ {
+  "question": "Which 5 film categories' films brought in the most rental payments in the first quarter of 2026?",
+  "sql": "select c.name, sum(p.amount) from payment p join rental r on r.rental_id=p.rental_id join inventory i on i.inventory_id=r.inventory_id join film_category fc on fc.film_id=i.film_id join category c on c.category_id=fc.category_id where p.payment_date >= '2026-01-01' and p.payment_date < '2026-04-01' group by c.name order by 2 desc limit 5",
+  "set": "tuned"
+ },
+ {
+  "question": "Who were the 5 biggest-spending customers in 2025?",
+  "sql": "select cu.first_name||' '||cu.last_name, sum(p.amount) from payment p join customer cu on cu.customer_id=p.customer_id where p.payment_date >= '2025-01-01' and p.payment_date < '2026-01-01' group by cu.customer_id order by 2 desc limit 5",
+  "ties": true,
+  "set": "tuned"
+ },
+ {
+  "question": "How many rentals were there each month in the first half of 2026?",
+  "sql": "select to_char(rental_date,'YYYY-MM'), count(*) from rental where rental_date >= '2026-01-01' and rental_date < '2026-07-01' group by 1 order by 1",
+  "set": "tuned"
+ },
+ {
+  "question": "Which store took more payments in 2025?",
+  "sql": "select st.store_id, sum(p.amount) from payment p join staff st on st.staff_id=p.staff_id where p.payment_date >= '2025-01-01' and p.payment_date < '2026-01-01' group by st.store_id order by 2 desc",
+  "set": "tuned"
+ },
+ {
+  "question": "What are the 5 most rented films of all time?",
+  "sql": "select f.title, count(*) from rental r join inventory i on i.inventory_id=r.inventory_id join film f on f.film_id=i.film_id group by f.film_id order by 2 desc limit 5",
+  "ties": true,
+  "set": "tuned"
+ },
+ {
+  "question": "How many films are there in each rating?",
+  "sql": "select rating::text, count(*) from film group by rating",
+  "set": "tuned"
+ },
+ {
+  "question": "How many films are longer than 180 minutes?",
+  "sql": "select count(*) from film where length > 180",
+  "set": "tuned"
+ },
+ {
+  "question": "What was the total of all payments in 2024?",
+  "sql": "select sum(amount) from payment where payment_date >= '2024-01-01' and payment_date < '2025-01-01'",
+  "set": "tuned"
+ },
+ {
+  "question": "How many rentals were there in 2023?",
+  "sql": "select count(*) from rental where rental_date >= '2023-01-01' and rental_date < '2024-01-01'",
+  "set": "tuned"
+ },
+ {
+  "question": "What is the average rental rate across all films?",
+  "sql": "select avg(rental_rate) from film",
+  "set": "tuned"
+ },
+ {
+  "question": "How many active customers does each store have?",
+  "sql": "select store_id, count(*) from customer where active = 1 group by store_id",
+  "set": "tuned"
+ },
+ {
+  "question": "How many films have never been rented?",
+  "sql": "select count(*) from film f where not exists (select 1 from inventory i join rental r on r.inventory_id=i.inventory_id where i.film_id=f.film_id)",
+  "set": "tuned"
+ },
+ {
+  "question": "How many rentals have not been returned yet?",
+  "sql": "select count(*) from rental where return_date is null",
+  "set": "tuned"
+ },
+ {
+  "question": "Which 5 film categories have the longest films on average?",
+  "sql": "select c.name, avg(f.length) from film f join film_category fc on fc.film_id=f.film_id join category c on c.category_id=fc.category_id group by c.name order by 2 desc limit 5",
+  "set": "tuned"
+ },
+ {
+  "question": "Which 5 countries have the most customers?",
+  "sql": "select co.country, count(*) from customer cu join address a on a.address_id=cu.address_id join city ci on ci.city_id=a.city_id join country co on co.country_id=ci.country_id group by co.country order by 2 desc limit 5",
+  "set": "tuned"
+ },
+ {
+  "question": "Which 5 actors appear in the most films?",
+  "sql": "select a.first_name||' '||a.last_name, count(*) from film_actor fa join actor a on a.actor_id=fa.actor_id group by a.actor_id order by 2 desc limit 5",
+  "set": "tuned"
+ },
+ {
+  "question": "Which staff member processed the most payments in 2026?",
+  "sql": "select s.first_name||' '||s.last_name, count(*) from payment p join staff s on s.staff_id=p.staff_id where p.payment_date >= '2026-01-01' and p.payment_date < '2027-01-01' group by s.staff_id order by 2 desc limit 1",
+  "set": "tuned"
+ },
+ {
+  "question": "Which 10 customers have rented the most films?",
+  "sql": "select cu.first_name||' '||cu.last_name, count(*) from rental r join customer cu on cu.customer_id=r.customer_id group by cu.customer_id order by 2 desc limit 10",
+  "ties": true,
+  "set": "tuned"
+ },
+ {
+  "question": "What were the total payments in each month of 2025?",
+  "sql": "select to_char(payment_date,'YYYY-MM'), sum(amount) from payment where payment_date >= '2025-01-01' and payment_date < '2026-01-01' group by 1 order by 1",
+  "set": "tuned"
+ },
+ {
+  "question": "Which month in 2025 had the highest total payments?",
+  "sql": "select to_char(payment_date,'YYYY-MM'), sum(amount) from payment where payment_date >= '2025-01-01' and payment_date < '2026-01-01' group by 1 order by 2 desc limit 1",
+  "set": "tuned"
+ },
+ {
+  "question": "How many customers are there in total?",
+  "sql": "select count(*) from customer",
+  "set": "tuned"
+ },
+ {
+  "question": "How many films are in the Action category?",
+  "sql": "select count(*) from film_category fc join category c on c.category_id=fc.category_id where c.name='Action'",
+  "set": "tuned"
+ },
+ {
+  "question": "What is the average film length?",
+  "sql": "select avg(length) from film",
+  "set": "tuned"
+ },
+ {
+  "question": "How many payments were made in March 2025?",
+  "sql": "select count(*) from payment where payment_date >= '2025-03-01' and payment_date < '2025-04-01'",
+  "set": "tuned"
+ },
+ {
+  "question": "Which 3 categories have the most films?",
+  "sql": "select c.name, count(*) from film_category fc join category c on c.category_id=fc.category_id group by c.name order by 2 desc limit 3",
+  "set": "tuned"
+ },
+ {
+  "question": "How many staff members work at store 25?",
+  "sql": "select count(*) from staff where store_id = 25",
+  "set": "tuned"
+ },
+ {
+  "question": "How many rentals did Mary Smith make?",
+  "sql": "select count(*) from rental r join customer c on c.customer_id=r.customer_id where c.first_name='MARY' and c.last_name='SMITH'",
+  "set": "tuned"
+ },
+ {
+  "question": "How many films have a rental rate above 3 dollars?",
+  "sql": "select count(*) from film where rental_rate > 3",
+  "set": "tuned"
+ },
+ {
+  "question": "Which country has the most cities?",
+  "sql": "select co.country, count(*) from city ci join country co on co.country_id=ci.country_id group by co.country order by 2 desc limit 1",
+  "set": "tuned"
+ },
+ {
+  "question": "What is the largest single payment ever made?",
+  "sql": "select max(amount) from payment",
+  "set": "tuned"
+ },
+ {
+  "question": "How many films have a replacement cost above 25 dollars?",
+  "sql": "select count(*) from film where replacement_cost > 25",
+  "set": "held-out"
+ },
+ {
+  "question": "How many rentals were there in 2022?",
+  "sql": "select count(*) from rental where rental_date >= '2022-01-01' and rental_date < '2023-01-01'",
+  "set": "held-out"
+ },
+ {
+  "question": "Which film rating has the most films?",
+  "sql": "select rating::text, count(*) from film group by rating order by 2 desc limit 1",
+  "set": "held-out"
+ },
+ {
+  "question": "How many customers have never rented a film?",
+  "sql": "select count(*) from customer c where not exists (select 1 from rental r where r.customer_id=c.customer_id)",
+  "set": "held-out"
+ },
+ {
+  "question": "What is the average payment amount in 2025?",
+  "sql": "select avg(amount) from payment where payment_date >= '2025-01-01' and payment_date < '2026-01-01'",
+  "set": "held-out"
+ },
+ {
+  "question": "How many different customers rented a film in 2025?",
+  "sql": "select count(distinct customer_id) from rental where rental_date >= '2025-01-01' and rental_date < '2026-01-01'",
+  "set": "held-out"
+ },
+ {
+  "question": "How many actors have the last name Davis?",
+  "sql": "select count(*) from actor where last_name ilike 'davis'",
+  "set": "held-out"
+ },
+ {
+  "question": "Which month had the most rentals in 2024?",
+  "sql": "select to_char(rental_date,'YYYY-MM'), count(*) from rental where rental_date >= '2024-01-01' and rental_date < '2025-01-01' group by 1 order by 2 desc limit 1",
+  "set": "held-out"
+ },
+ {
+  "question": "How many payments were over 10 dollars?",
+  "sql": "select count(*) from payment where amount > 10",
+  "set": "held-out"
+ },
+ {
+  "question": "What was the total payment amount on 15 July 2025?",
+  "sql": "select sum(amount) from payment where payment_date >= '2025-07-15' and payment_date < '2025-07-16'",
+  "set": "held-out"
+ }
+]
