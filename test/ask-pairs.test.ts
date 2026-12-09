@@ -44,6 +44,38 @@ describe("validParts", () => {
     expect(validParts(Q, SQL, parts).length).toBeLessThanOrEqual(4);
     expect(validParts(Q, SQL, [{ phrase: "", clause: "select" }, { phrase: "x", clause: "y" }])).toEqual([]);
   });
+  it("returns the right words when lower-casing changes the question's length", () => {
+    // "İ" is one character, but two after toLowerCase, which used to shift every later match by one:
+    // "revenue" came back as " revenu".
+    const q = "İstanbul store revenue by month";
+    const sql = "select sum(amount) as revenue from payment group by 1";
+    const out = validParts(q, sql, [
+      { phrase: "revenue", clause: "sum(amount) as revenue" },
+      { phrase: "by month", clause: "group by 1" },
+    ]);
+    expect(out).toEqual([
+      { phrase: "revenue", clause: "sum(amount) as revenue" },
+      { phrase: "by month", clause: "group by 1" },
+    ]);
+    // A phrase written in another case still returns the question's own letters, wherever the odd letter sits.
+    expect(validParts("Dotted İ then Store", "select 1 from store", [{ phrase: "STORE", clause: "from store" }])).toEqual([{ phrase: "Store", clause: "from store" }]);
+    // And overlap is judged on the real positions: "store revenue" and "revenue" share words.
+    const overlapping = validParts(q, sql, [
+      { phrase: "store revenue", clause: "sum(amount) as revenue" },
+      { phrase: "revenue", clause: "from payment" },
+    ]);
+    expect(overlapping).toEqual([{ phrase: "store revenue", clause: "sum(amount) as revenue" }]);
+  });
+  it("treats a phrase with pattern characters as plain text", () => {
+    const q = "Revenue (net) for 5+ films?";
+    const sql = "select sum(net) from films where n >= 5";
+    const out = validParts(q, sql, [
+      { phrase: "(net)", clause: "sum(net)" },
+      { phrase: "5+ films", clause: "from films" },
+      { phrase: ".*", clause: "where n" },
+    ]);
+    expect(out.map((p) => p.phrase)).toEqual(["(net)", "5+ films"]);
+  });
 });
 
 describe("safeTitle", () => {

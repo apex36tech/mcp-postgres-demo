@@ -26,14 +26,18 @@ export function validParts(question: string, sql: string, parts: Part[]): Part[]
     const phrase = p.phrase.trim();
     const clause = p.clause.trim();
     if (phrase.length < 2 || clause.length < 2) continue;
-    const qi = question.toLowerCase().indexOf(phrase.toLowerCase());
+    // Matched with an escaped, case-insensitive pattern on the original question. Lower-casing the question first
+    // can change its length ("İ" becomes two code units), and every offset after it would then slice the wrong text.
+    const found = new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i").exec(question);
     const si = sql.indexOf(clause);
-    if (qi < 0 || si < 0) continue;
-    if (!free(takenQ, qi, qi + phrase.length) || !free(takenS, si, si + clause.length)) continue;
-    takenQ.push([qi, qi + phrase.length]);
+    if (!found || si < 0) continue;
+    const qi = found.index;
+    const words = found[0];
+    if (!free(takenQ, qi, qi + words.length) || !free(takenS, si, si + clause.length)) continue;
+    takenQ.push([qi, qi + words.length]);
     takenS.push([si, si + clause.length]);
     // The page needs the words as they appear in the question, so a different capital letter cannot break the match.
-    out.push({ phrase: question.slice(qi, qi + phrase.length), clause });
+    out.push({ phrase: words, clause });
     if (out.length === MAX_PARTS) break;
   }
   return out;
